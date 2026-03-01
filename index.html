@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Icon Maker - 图标生成器</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>🎨 Icon Maker</h1>
+            <p>专业的图标生成工具</p>
+        </header>
+
+        <main class="main-content">
+            <!-- 预览区域 -->
+            <section class="preview-section">
+                <div class="preview-container">
+                    <canvas id="iconCanvas" width="512" height="512"></canvas>
+                </div>
+                <div class="size-previews" id="sizePreviews">
+                    <div class="size-item" data-size="16">
+                        <canvas width="16" height="16"></canvas>
+                        <span>16px</span>
+                    </div>
+                    <div class="size-item" data-size="32">
+                        <canvas width="32" height="32"></canvas>
+                        <span>32px</span>
+                    </div>
+                    <div class="size-item" data-size="64">
+                        <canvas width="64" height="64"></canvas>
+                        <span>64px</span>
+                    </div>
+                    <div class="size-item" data-size="128">
+                        <canvas width="128" height="128"></canvas>
+                        <span>128px</span>
+                    </div>
+                    <div class="size-item" data-size="256">
+                        <canvas width="256" height="256"></canvas>
+                        <span>256px</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 控制面板 -->
+            <section class="control-panel">
+                <!-- 基础形状 -->
+                <div class="control-group">
+                    <h3>📐 形状</h3>
+                    <div class="shape-buttons">
+                        <button class="shape-btn active" data-shape="rounded-square" title="圆角方形">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+                        </button>
+                        <button class="shape-btn" data-shape="circle" title="圆形">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>
+                        </button>
+                        <button class="shape-btn" data-shape="square" title="方形">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/></svg>
+                        </button>
+                        <button class="shape-btn" data-shape="squircle" title="超椭圆">
+                            <svg viewBox="0 0 24 24"><path d="M12 3C7 3 3 7 3 12s4 9 9 9 9-4 9-9-4-9-9-9z"/></svg>
+                        </button>
+                        <button class="shape-btn" data-shape="hexagon" title="六边形">
+                            <svg viewBox="0 0 24 24"><polygon points="12,2 22,7 22,17 12,22 2,17 2,7"/></svg>
+                        </button>
+                        <button class="shape-btn" data-shape="octagon" title="八边形">
+                            <svg viewBox="0 0 24 24"><polygon points="7,2 17,2 22,7 22,17 17,22 7,22 2,17 2,7"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 圆角设置 -->
+                <div class="control-group" id="radiusGroup">
+                    <h3>🔘 圆角</h3>
+                    <input type="range" id="borderRadius" min="0" max="50" value="20">
+                    <span class="value-display"><span id="radiusValue">20</span>%</span>
+                </div>
+
+                <!-- 背景颜色 -->
+                <div class="control-group">
+                    <h3>🎨 背景</h3>
+                    <div class="gradient-type">
+                        <button class="gradient-btn active" data-type="solid">纯色</button>
+                        <button class="gradient-btn" data-type="linear">线性渐变</button>
+                        <button class="gradient-btn" data-type="radial">径向渐变</button>
+                    </div>
+                    <div class="color-inputs">
+                        <div class="color-input">
+                            <label>主色</label>
+                            <input type="color" id="primaryColor" value="#6366f1">
+                        </div>
+                        <div class="color-input" id="secondaryColorInput">
+                            <label>副色</label>
+                            <input type="color" id="secondaryColor" value="#8b5cf6">
+                        </div>
+                    </div>
+                    <div class="gradient-angle" id="gradientAngle" style="display: none;">
+                        <label>渐变角度</label>
+                        <input type="range" id="angle" min="0" max="360" value="135">
+                        <span class="value-display"><span id="angleValue">135</span>°</span>
+                    </div>
+                </div>
+
+                <!-- 图标/文字 -->
+                <div class="control-group">
+                    <h3>✏️ 内容</h3>
+                    <div class="content-type">
+                        <button class="content-btn active" data-type="text">文字</button>
+                        <button class="content-btn" data-type="emoji">Emoji</button>
+                        <button class="content-btn" data-type="icon">图标</button>
+                    </div>
+                    <div class="text-input-group" id="textInputGroup">
+                        <input type="text" id="iconText" placeholder="输入文字" maxlength="10" value="A">
+                    </div>
+                    <div class="emoji-grid" id="emojiGrid" style="display: none;">
+                        <!-- 科技与工具 -->
+                        <button class="emoji-btn">🚀</button>
+                        <button class="emoji-btn">💡</button>
+                        <button class="emoji-btn">📱</button>
+                        <button class="emoji-btn">💻</button>
+                        <button class="emoji-btn">⚡</button>
+                        <button class="emoji-btn">🔧</button>
+                        <button class="emoji-btn">🎛️</button>
+                        <button class="emoji-btn">🔌</button>
+                        <!-- 热门与社交 -->
+                        <button class="emoji-btn">🔥</button>
+                        <button class="emoji-btn">💎</button>
+                        <button class="emoji-btn">⭐</button>
+                        <button class="emoji-btn">🌟</button>
+                        <button class="emoji-btn">✨</button>
+                        <button class="emoji-btn">💫</button>
+                        <button class="emoji-btn">🎯</button>
+                        <button class="emoji-btn">🏆</button>
+                        <!-- 爱与情感 -->
+                        <button class="emoji-btn">❤️</button>
+                        <button class="emoji-btn">💖</button>
+                        <button class="emoji-btn">💜</button>
+                        <button class="emoji-btn">💙</button>
+                        <button class="emoji-btn">💚</button>
+                        <button class="emoji-btn">🧡</button>
+                        <button class="emoji-btn">💝</button>
+                        <button class="emoji-btn">💕</button>
+                        <!-- 自然与动物 -->
+                        <button class="emoji-btn">🌈</button>
+                        <button class="emoji-btn">🌸</button>
+                        <button class="emoji-btn">🌺</button>
+                        <button class="emoji-btn">🌻</button>
+                        <button class="emoji-btn">🦋</button>
+                        <button class="emoji-btn">🐝</button>
+                        <button class="emoji-btn">🐱</button>
+                        <button class="emoji-btn">🐶</button>
+                        <!-- 美食与生活 -->
+                        <button class="emoji-btn">🍕</button>
+                        <button class="emoji-btn">🍔</button>
+                        <button class="emoji-btn">☕</button>
+                        <button class="emoji-btn">🍰</button>
+                        <button class="emoji-btn">🎵</button>
+                        <button class="emoji-btn">🎮</button>
+                        <button class="emoji-btn">🎨</button>
+                        <button class="emoji-btn">📸</button>
+                        <!-- 符号与标志 -->
+                        <button class="emoji-btn">✅</button>
+                        <button class="emoji-btn">❌</button>
+                        <button class="emoji-btn">⚠️</button>
+                        <button class="emoji-btn">🔔</button>
+                        <button class="emoji-btn">📍</button>
+                        <button class="emoji-btn">🔒</button>
+                        <button class="emoji-btn">🔑</button>
+                        <button class="emoji-btn">🎁</button>
+                        <!-- 天气与环境 -->
+                        <button class="emoji-btn">☀️</button>
+                        <button class="emoji-btn">🌙</button>
+                        <button class="emoji-btn">⚡</button>
+                        <button class="emoji-btn">🌊</button>
+                        <button class="emoji-btn">🔥</button>
+                        <button class="emoji-btn">❄️</button>
+                        <button class="emoji-btn">💨</button>
+                        <button class="emoji-btn">🌍</button>
+                        <!-- 人物与动作 -->
+                        <button class="emoji-btn">👋</button>
+                        <button class="emoji-btn">👍</button>
+                        <button class="emoji-btn">👏</button>
+                        <button class="emoji-btn">🙌</button>
+                        <button class="emoji-btn">🎉</button>
+                        <button class="emoji-btn">🎊</button>
+                        <button class="emoji-btn">💪</button>
+                        <button class="emoji-btn">🤝</button>
+                    </div>
+                    <div class="icon-grid" id="iconGrid" style="display: none;">
+                        <!-- 导航类 -->
+                        <button class="icon-btn" data-icon="home">🏠</button>
+                        <button class="icon-btn" data-icon="user">👤</button>
+                        <button class="icon-btn" data-icon="users">👥</button>
+                        <button class="icon-btn" data-icon="settings">⚙️</button>
+                        <!-- 沟通类 -->
+                        <button class="icon-btn" data-icon="mail">✉️</button>
+                        <button class="icon-btn" data-icon="chat">💬</button>
+                        <button class="icon-btn" data-icon="phone">📞</button>
+                        <button class="icon-btn" data-icon="video">📹</button>
+                        <!-- 社交类 -->
+                        <button class="icon-btn" data-icon="heart">❤️</button>
+                        <button class="icon-btn" data-icon="star">⭐</button>
+                        <button class="icon-btn" data-icon="bookmark">🔖</button>
+                        <button class="icon-btn" data-icon="share">📤</button>
+                        <!-- 操作类 -->
+                        <button class="icon-btn" data-icon="check">✓</button>
+                        <button class="icon-btn" data-icon="plus">+</button>
+                        <button class="icon-btn" data-icon="minus">−</button>
+                        <button class="icon-btn" data-icon="close">✕</button>
+                        <!-- 文件类 -->
+                        <button class="icon-btn" data-icon="folder">📁</button>
+                        <button class="icon-btn" data-icon="file">📄</button>
+                        <button class="icon-btn" data-icon="image">🖼️</button>
+                        <button class="icon-btn" data-icon="download">📥</button>
+                        <!-- 媒体类 -->
+                        <button class="icon-btn" data-icon="play">▶</button>
+                        <button class="icon-btn" data-icon="pause">⏸</button>
+                        <button class="icon-btn" data-icon="music">🎵</button>
+                        <button class="icon-btn" data-icon="camera">📷</button>
+                        <!-- 工具类 -->
+                        <button class="icon-btn" data-icon="search">🔍</button>
+                        <button class="icon-btn" data-icon="lock">🔒</button>
+                        <button class="icon-btn" data-icon="unlock">🔓</button>
+                        <button class="icon-btn" data-icon="bell">🔔</button>
+                        <!-- 导航类 -->
+                        <button class="icon-btn" data-icon="arrow-right">→</button>
+                        <button class="icon-btn" data-icon="arrow-up">↑</button>
+                        <button class="icon-btn" data-icon="arrow-down">↓</button>
+                        <button class="icon-btn" data-icon="menu">☰</button>
+                    </div>
+                    <div class="content-settings">
+                        <div class="setting-row">
+                            <label>内容颜色</label>
+                            <input type="color" id="contentColor" value="#ffffff">
+                        </div>
+                        <div class="setting-row">
+                            <label>字体大小</label>
+                            <input type="range" id="fontSize" min="20" max="80" value="50">
+                            <span class="value-display"><span id="fontSizeValue">50</span>%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 预设模板 -->
+                <div class="control-group">
+                    <h3>📦 预设模板</h3>
+                    <div class="preset-grid preset-grid-large">
+                        <!-- 设计风格 -->
+                        <button class="preset-btn" data-preset="ios" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <span>iOS</span>
+                        </button>
+                        <button class="preset-btn" data-preset="material" style="background: #1a73e8;">
+                            <span>Material</span>
+                        </button>
+                        <button class="preset-btn" data-preset="fluent" style="background: linear-gradient(135deg, #00bcf2 0%, #0078d4 100%);">
+                            <span>Fluent</span>
+                        </button>
+                        <button class="preset-btn" data-preset="neumorphic" style="background: #e0e5ec;">
+                            <span style="color: #333;">Neumorphic</span>
+                        </button>
+                        <button class="preset-btn" data-preset="glassmorphism" style="background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 100%); backdrop-filter: blur(10px);">
+                            <span style="color: #333;">Glass</span>
+                        </button>
+                        <button class="preset-btn" data-preset="flat" style="background: #2ecc71;">
+                            <span>Flat</span>
+                        </button>
+                        <!-- 渐变系列 -->
+                        <button class="preset-btn" data-preset="gradient1" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            <span>渐变粉</span>
+                        </button>
+                        <button class="preset-btn" data-preset="gradient2" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <span>渐变蓝</span>
+                        </button>
+                        <button class="preset-btn" data-preset="sunset" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                            <span>夕阳</span>
+                        </button>
+                        <button class="preset-btn" data-preset="ocean" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <span>深海</span>
+                        </button>
+                        <button class="preset-btn" data-preset="forest" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                            <span>森林</span>
+                        </button>
+                        <button class="preset-btn" data-preset="aurora" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                            <span style="color: #333;">极光</span>
+                        </button>
+                        <!-- 品牌风格 -->
+                        <button class="preset-btn" data-preset="instagram" style="background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);">
+                            <span>Instagram</span>
+                        </button>
+                        <button class="preset-btn" data-preset="twitter" style="background: #1da1f2;">
+                            <span>Twitter</span>
+                        </button>
+                        <button class="preset-btn" data-preset="spotify" style="background: #1db954;">
+                            <span>Spotify</span>
+                        </button>
+                        <button class="preset-btn" data-preset="youtube" style="background: #ff0000;">
+                            <span>YouTube</span>
+                        </button>
+                        <button class="preset-btn" data-preset="tiktok" style="background: #000;">
+                            <span>TikTok</span>
+                        </button>
+                        <button class="preset-btn" data-preset="discord" style="background: #5865f2;">
+                            <span>Discord</span>
+                        </button>
+                        <!-- 暗色系列 -->
+                        <button class="preset-btn" data-preset="dark1" style="background: linear-gradient(135deg, #434343 0%, #000000 100%);">
+                            <span>暗夜</span>
+                        </button>
+                        <button class="preset-btn" data-preset="dark2" style="background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);">
+                            <span>星空</span>
+                        </button>
+                        <button class="preset-btn" data-preset="dark3" style="background: linear-gradient(135deg, #232526 0%, #414345 100%);">
+                            <span>碳黑</span>
+                        </button>
+                        <!-- 亮色系列 -->
+                        <button class="preset-btn" data-preset="light1" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                            <span style="color: #333;">暖阳</span>
+                        </button>
+                        <button class="preset-btn" data-preset="light2" style="background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);">
+                            <span style="color: #333;">晴天</span>
+                        </button>
+                        <button class="preset-btn" data-preset="light3" style="background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%);">
+                            <span style="color: #333;">薰衣草</span>
+                        </button>
+                        <!-- 特殊风格 -->
+                        <button class="preset-btn" data-preset="neon" style="background: linear-gradient(135deg, #00f260 0%, #0575e6 100%);">
+                            <span>霓虹</span>
+                        </button>
+                        <button class="preset-btn" data-preset="candy" style="background: linear-gradient(135deg, #ff6a88 0%, #ff99ac 100%);">
+                            <span>糖果</span>
+                        </button>
+                        <button class="preset-btn" data-preset="cyberpunk" style="background: linear-gradient(135deg, #fc00ff 0%, #00dbde 100%);">
+                            <span>赛博朋克</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 导出按钮 -->
+        <footer class="app-footer">
+            <div class="export-options">
+                <select id="exportFormat">
+                    <option value="png">PNG</option>
+                    <option value="jpeg">JPEG</option>
+                    <option value="webp">WebP</option>
+                    <option value="ico">ICO (多尺寸)</option>
+                </select>
+                <select id="exportSize">
+                    <option value="16">16 × 16</option>
+                    <option value="32">32 × 32</option>
+                    <option value="64">64 × 64</option>
+                    <option value="128">128 × 128</option>
+                    <option value="256">256 × 256</option>
+                    <option value="512" selected>512 × 512</option>
+                    <option value="all">全部尺寸</option>
+                </select>
+            </div>
+            <button class="export-btn" id="exportBtn">
+                <span>📥 导出图标</span>
+            </button>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
